@@ -95,6 +95,7 @@ graph TD
 
 - **可逆な外向き** → 自動でよい。たとえば履歴が残って取り消せる push。これを一件ずつ承認に回すと、承認者がボトルネックになるだけで安全は増えない。ただし **push 先が本番へ自動デプロイされるなら承認**（push は戻せてもデプロイ済みの副作用は戻らない）。同じ理由で、履歴を壊す操作（強制上書き・タグ/ブランチの削除・履歴の書き換え・公開リリースの作成）は承認側に残す。
 - **不可逆な内向き** → 承認を残す。ローカルで完結していても、本番データの削除・戻し口のないマイグレーションは表の「内向き」の顔をして素通りする。
+- **相手がリンクを持っている物は、消す前に写しの場所を知らせる。** 共有した物の削除や共有の取り消しも、「手元で完結して見える操作」の1つだ。手元に写しがあっても相手の助けにはならない——相手は受け取ったリンクから開き直す。1回あった(匿名化): エージェントが、写しがあるので元は消してもよいと勧め、持ち主が、相手がまだ参照するかもしれないから連絡を入れてからにする、と訂正した。写しへのリンクと、前のリンクが近く使えなくなる旨を次のメールに入れ、送ったあとに元を消した。
 - **承認不要にした操作でも、押した事実は報告する。** 承認と可視性は別物で、後者は落とさない。
 
 一行に畳むとこうなる: **調査と下書きは自由に走らせ、実在の人・実在の金・記録の正本に触れる最後の1手にだけ人のゲートを置く。**
@@ -267,5 +268,7 @@ The full form spells out *how much* verification:
 This is exactly why the inward / outward split falls where it does: inward operations are reversible and low-loss, so a sample audit after the fact is enough; outward operations are often irreversible and high-loss, so they get independent verification *before* they fire. The queue is calibrated reliance applied to the one axis that bites hardest at work — whether an action can be undone.
 
 **Which means inward/outward is a proxy, not the axis itself.** In practice it misfires in exactly two places: **reversible-outward** (a push that leaves history and can be reverted — gating each one buys no safety and makes you the bottleneck) and **irreversible-inward** (a local-only data operation with no way back). Use the proxy where it's convenient; in those two places, re-decide on the real axis — **can this be undone?** (The classification table is in the Japanese section above; see also P1 of [`../templates/judgment_model.md`](../templates/judgment_model.md).)
+
+**If a counterparty holds a link to something, tell them where the copy is before you delete it.** Deleting or un-sharing a shared item is another operation that looks local. A copy on your side does not help them: they reopen what they were sent. Observed once (anonymized): the agent advised that the original could go because a copy existed; the owner corrected it — the counterparty might still open it, so tell them first. The next mail carried the copy's link and a note that the old link would stop working soon, and the original was deleted only after it had gone out.
 
 **What stays on the approval side even though it looks reversible:** force-overwrite (anything but a lease-checked force), deleting a tag or a branch, rewriting history, cutting a public release — and a push whose target auto-deploys to production, because the push is revertible but the side effects of a deploy that already happened are not. And an operation you stopped gating is still an operation you report: approval and visibility are separate, and only the first one was dropped.

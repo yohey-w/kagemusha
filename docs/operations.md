@@ -65,6 +65,18 @@ kagemusha/                     ← your clone = your instance
 
 Five invariants drive this layout: **card = folder = charter (1:1:1)** — one map card ↔ one `projects/<name>/` ↔ one `charter.md` inside it, so drift is lintable; **state vs history** — `ssot/` is overwritten truth, the journal is append-only past; **the personality is singular** — `judgment/` never splits per project; **the hottest file gets the shortest path** — the map sits at the root; **archive = one folder move** — retiring a project is `mv projects/<name> projects/_archive/`, and its charter travels with it. Rationale in [`design.md`](design.md).
 
+## Long autonomous runs — the slips that repeat, and pruning your own rules
+
+When the agent works for hours or days with little supervision — dispatching sub-agents, running long test suites, gating its own merges — a few mechanical slips repeat. The cases below come from one such run (anonymized).
+
+**Start long jobs in the way that reports back when they finish — never with a trailing `&`.** A job started with `&` inside an ordinary foreground call runs fine, but nothing tells the agent when it ends; it finds out only if it happens to look. Observed five times in two days of one run, each time when launching a delegated job or a full test suite, each time patched afterwards by adding a watcher that does notify. The rule that held: a launch is a call of its own, started with the tool's own run-in-background option, and is not bundled with other commands.
+
+**A working copy whose test suite is running is frozen — for your own edits too.** Writing into it mid-run mixes two versions into one result, and that result can no longer gate anything. Observed three times in the same run: twice a fix was dispatched to a sub-agent working in the copy where the suite was running; once the agent made a small edit there itself, having read the rule as being about dispatches only. Each time the run was not counted and was repeated. A fourth case had the same shape: to compare a fixed version against the main line, the agent stashed its own uncommitted fix inside the working copy, and the next result came from the old code — it noticed and restored the fix. The rule that held: before writing to a working copy, by dispatch or by hand, check that no suite is running in it; compare versions in a separate copy, never by stashing or checking out inside the one being measured.
+
+**In a chain of shell commands, a failed step must stop the next one.** Two cases in the same run. A test run piped into `tail -1 && git commit` committed and pushed a change with one failing test: the pipeline's exit status was `tail`'s, which was zero. The sub-agent's report had said everything passed; the same command run locally showed one failure. Earlier, a command that created a new working copy failed, and the next one — a merge, not joined with `&&` — ran in the old working copy and left it mid-conflict; the merge was aborted. The rules that held: run test pipelines under `set -o pipefail`, or read the pass/fail counts before committing; join dependent steps with `&&`; treat a sub-agent's "all green" as a claim until the same command passes locally.
+
+**On a long run, list the rules the agent made up along the way, and drop the ones the current goal no longer needs.** Over two days the agent's working playbook grew rule by rule, one per slip or idea. The owner asked for a list of the rules the agent had set itself, with the unneeded ones taken out. Seven came out — among them a way of launching trial runs no longer used, a heavy check already replaced by other checks, a habit of filling waiting time with new work, and a precondition for the counted runs that had already been met — plus one the agent had been holding only in conversation, which could pull against the owner's stated priority. What stayed: the rules whose source was the owner's own words, and the safety rules each written after real damage (the `&` and `pipefail` rules above among them). Sort by source when pruning: the owner's words and observed harm stay; the agent's own conveniences and preconditions that have already been met go.
+
 ## Count your work — where does your time actually go? (G/S/D/V/I/R)
 
 The loop's promise is that your day shifts *from doing the work to improving the loop*. That's a claim about **where your time goes** — so make it measurable. Tag each slice of your own effort with one of six letters:
@@ -148,6 +160,18 @@ kagemusha/                     ← あなたの clone ＝ あなたの実走環�
 ```
 
 この配置を駆動する不変則は5つ: **カード＝フォルダ＝憲章（1:1:1）**——地図のカード1枚 ↔ `projects/<案件>/` 1つ ↔ その中の `charter.md` 1本。だから乖離を機械 lint できる。**状態と履歴の分離**——`ssot/` は上書きされる真実、台帳は追記専用の過去。**人格は単数**——`judgment/` は案件で割らない。**最も熱いファイルは最短パスに**——地図は直下に置く。**アーカイブはフォルダ移動1回**——案件の引退は `mv projects/<案件> projects/_archive/` で、憲章も一緒に旅をする。設計根拠は [`design.md`](design.md)。
+
+## 長い自律作業 — 繰り返した外しと、自分で決めた決まりの棚卸し
+
+エージェントが何時間も何日も、ほとんど見られずに働く——子に発注し、長いテスト一式を流し、自分でマージの関門を守る——と、決まった形の外しが繰り返し出る。下の実例は、そうした1つの作業から(匿名化)。
+
+**長く走る仕事は、終わりの知らせが来る形で起動する——行末の `&` で起動しない。** ふつうの前景の呼び出しの中で `&` を付けて起動した仕事は動くが、終わっても何も知らせない。エージェントは、たまたま見に行ったときにしか気づけない。1つの作業の2日間で5回あった。どれも子への発注かテスト一式の起動で、どれもあとから、知らせの来る見張りを足して補った。残った決まり: 起動はそれだけを1回の呼び出しにして、道具の「裏で流す」の指定で起動する。ほかの命令とまとめない。
+
+**テスト一式が流れている作業コピーは、自分の書き込みも含めて凍っている。** 流れている途中に書き込むと、1つの結果に2つの版が混ざり、その結果はもう関門に使えない。同じ作業の中で3回あった: 2回は、一式が流れている作業コピーへ、子に直しを発注した。1回は、そこへ小さな直しを自分で書き込んだ——決まりを「発注」だけの話と読んでいた。どの回も、その結果は数えずに流し直した。同じ形がもう1件ある: 直した版と元の版を比べるために、作業コピーの中で、積む前の自分の直しを stash した。次の結果は古いコードのものになり、気づいて直しを戻した。残った決まり: 作業コピーに書き込む前に（発注でも自分の手でも）、そこで一式が流れていないかを確かめる。版の比べは別の作業コピーで流し、測っている作業コピーの中で stash や checkout をしない。
+
+**シェルの命令をつなぐときは、前の段の失敗で次の段を止める。** 同じ作業の中で2回あった。テストの実行を `tail -1 && git commit` につないだら、1件落ちたままの変更を積んで push した——つないだ命令の終了の状態は `tail` のもので、0 だった。子の報告は「全部通った」だったが、手元で同じ命令を流すと1件落ちた。その前には、新しい作業コピーを作る命令が失敗したのに、次の取り込み（`&&` でつないでいなかった）が古い作業コピーの中で走り、衝突の状態になった。取り込みは中止した。残った決まり: テストをパイプに流すときは `set -o pipefail` で流すか、通った数と落ちた数を見てから積む。前の段に依る段は `&&` でつなぐ。子の「全部通った」は、手元で同じ命令が通るまでは主張として扱う。
+
+**長い作業では、途中で自分が決めた決まりを一覧にして、今の目的に要らないものを外す。** 2日のあいだに、エージェントの作業の手引きは、外しや思いつきのたびに1つずつ増えた。持ち主が、この作業中に自分で決めた決まりを一覧にして、要らないものは外すように頼んだ。外れたのは7つ——もう使わない試走の起動の案内、ほかの確かめで置き換え済みの重い確かめ、待つ間を新しい仕事で埋める癖、数える通しの前の、もう満たした前提など——と、会話の中だけで持っていた決まり1つ（持ち主が示した優先と逆を向きうるもの）。残ったのは、出所が持ち主の言葉の決まりと、実害のあとに書いた安全の決まり（上の `&` と `pipefail` の決まりもここに入る）。棚卸しは出所で分ける: 持ち主の言葉と、実際に起きた害から来たものは残す。エージェント自身の都合と、もう満たした前提は外す。
 
 ## 仕事を数える — 時間は実際どこへ行くのか（G/S/D/V/I/R）
 
