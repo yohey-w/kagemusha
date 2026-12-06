@@ -82,6 +82,10 @@ A literal search only finds a record written the way you searched for it. [`skil
 
 **JA.** 検索語が**略称・呼び名**で0件のときは、「未確認」と書く前に**元の名前の側から**引き直す。実例(匿名化): 取引先がアルファベット3文字の略称でだけ呼ばれていた。エージェントはその3文字で案件フォルダを grep し、「未確認」と3回報告した。正式名称(略称の元の綴りつき)は、案件の手元に保存したチャットの記録にあった——正式名の一部で1回引けば出た。
 
+**EN.** A negative or a share — "none of the other runs has this," "only 3–4% is copied" — is only as wide as the measurement behind it. Before saying it, check two things: the listing was not cut off by a row limit, and the measure covers what the claim covers. Observed twice in one week (anonymized): an agent counted which past runs showed a failure pattern from a listing capped at 40 rows; the later runs were past the cap, and on a second look two recent runs started from scratch both carried the pattern's cause. Later, it told its owner that a set of generated documents was "only 3–4% copied," a figure taken from exact line matches between documents. The owner asked it to check whether the documents really did not overlap; re-measured for restatements and for copies inside a single document, the overlap was far larger, and the first answer was withdrawn.
+
+**JA.** 否定や割合——「ほかの回には無い」「写しは3〜4%だけ」——は、その裏の測りの幅までしか言えない。言う前に2つ見る: 一覧が件数の上限で切れていないか、測りが主張の範囲を覆っているか。1週間に2回あった(匿名化): エージェントが、失敗の型が過去のどの回に出たかを、40件で切れた一覧から数えた。後のほうの回は上限の外にあり、見直すと、最近の、最初からの通し2回とも、その型の原因を持っていた。そのあと、生成した文書について、持ち主に「写しは3〜4%」と答えた。文書の間の行の完全一致だけで出した数字だった。持ち主が、本当に重なっていないか確かめるよう求めた。言い直しと1本の中の写しまで測り直すと、重なりはずっと大きく、最初の答えは取り下げた。
+
 **forks**
 
 | field | meaning |
