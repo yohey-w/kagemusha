@@ -310,6 +310,7 @@ Use `--tool slack` for a Slack channel post and, on Claude Code, `--tool slack-r
 `review` writes nothing. It prints the complete canonical input and its `sha256`.
 Present the reviewed recipients, headers, body, and attachments to the user and obtain explicit approval for that exact payload.
 Do not infer approval from silence, a generic earlier instruction, or a permit created by an agent.
+"Email me when it's done" is such an instruction, and seeing the send tool among the agent's tools is not evidence that the call will get past the guard — so when the request is made, say that the message will wait in `approval_queue.md` for approval of its text, not that it can be sent. Observed once (anonymized): asked in the evening for a completion email, the agent replied that it had confirmed there was a tool to send it with; when it tried to send early the next morning, the guard refused the call. The agent did not issue itself a permit — it queued the message and told the owner in the conversation.
 Record the real conversation reference and the user's exact approval words, then issue the permit:
 
 ```sh
